@@ -1,26 +1,32 @@
-# LINKSTATE — Connected Hardware Connectivity Prototype
+# React + TypeScript + Vite
 
-Interactive frontend-only technical demonstration showcasing bidirectional BLE 5.0 communication between a simulated Seeed Studio XIAO ESP32-C3, a native Swift iOS application, and a remote backend — including iOS background, suspended, locked-screen, and force-quit lifecycle states.
+This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
-## Tech Stack
-- React + TypeScript + Vite
-- Tailwind CSS v4
-- Framer Motion
-- React Router
-- Lucide React
+Currently, two official plugins are available:
 
-## Local Development
-```bash
-npm install
-npm run dev
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+
+## React Compiler
+
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+
+## Expanding the Oxlint configuration
+
+If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+
+```json
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "oxc"],
+  "options": {
+    "typeAware": true
+  },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/only-export-components": ["warn", { "allowConstantExport": true }]
+  }
+}
 ```
 
-## Production Build
-```bash
-npm run build
-```
-
-## Netlify Deployment
-Configured via `netlify.toml` (`npm run build` -> `dist/`, with SPA fallback redirect `/* -> /index.html`).
-
-> **Note:** All hardware, BLE 5.0, APNs, and iOS lifecycle behaviors in this demonstration are simulated locally in the browser.
+See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.

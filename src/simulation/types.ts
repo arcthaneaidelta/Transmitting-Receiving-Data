@@ -1,122 +1,110 @@
-export type LifecycleState =
-  | 'foreground'
-  | 'background'
-  | 'suspended'
-  | 'force_quit'
-  | 'extended_idle'
-  | 'ble_reconnection';
+import type { DataFormat, Endianness, FieldDataType } from '../utils/dataConversion';
 
-export type ExtendedIdleScenario = 'normal' | 'delayed' | 'missed';
-export type ReconnectScenario = 'immediate' | 'delayed' | 'failure';
+export type InterfaceType = 'Serial' | 'TCP/IP' | 'UDP' | 'CAN (Simulated)';
+export type ConnectionStatus = 'Disconnected' | 'Connecting' | 'Connected' | 'Error';
+export type StreamSpeed = 'Slow' | 'Normal' | 'Fast';
+export type PacketDirection = 'RX' | 'TX';
+export type PacketStatus = 'Valid' | 'Checksum OK' | 'Warning' | 'Sent' | 'Failed';
 
-export type CommunicationDirection =
-  | 'backend_to_hardware'
-  | 'hardware_to_backend'
-  | 'iphone_to_hardware'
-  | 'hardware_to_iphone';
-
-export type EventType =
-  | 'BLE_CONNECTED'
-  | 'BLE_DISCONNECTED'
-  | 'BLE_RECONNECT_ATTEMPT'
-  | 'LED_ON_COMMAND'
-  | 'LED_OFF_COMMAND'
-  | 'HAPTIC_TRIGGER'
-  | 'HARDWARE_BUTTON_PRESSED'
-  | 'DEVICE_EVENT_RECEIVED'
-  | 'PHONE_LOCKED'
-  | 'PHONE_UNLOCKED'
-  | 'REMOTE_EVENT_RECEIVED'
-  | 'BACKEND_OFFLINE'
-  | 'BACKEND_ONLINE'
-  | 'POWER_OFF'
-  | 'POWER_ON'
-  | 'LIFECYCLE_CHANGED'
-  | 'DELIVERY_BLOCKED'
-  | 'DELIVERY_DELAYED'
-  | 'TEST_EXECUTED';
-
-export type EventSource = 'ESP32-C3' | 'iPhone App' | 'Remote Backend' | 'System';
-
-export type EventResult = 'SUCCESS' | 'FAILED' | 'PENDING' | 'DELAYED' | 'BLOCKED';
-
-export interface SimulationEvent {
+export interface PacketRecord {
   id: string;
-  timestamp: string;
-  type: EventType;
-  source: EventSource;
-  destination: EventSource;
-  direction: 'outbound' | 'inbound' | 'internal';
-  result: EventResult;
-  detail: string;
+  timestamp: number;
+  direction: PacketDirection;
+  channel: string;
+  bytes: number[];
+  length: number;
+  format: DataFormat;
+  status: PacketStatus;
+  profileId?: string;
 }
 
-export interface SignalPulse {
+export interface ChannelInfo {
   id: string;
-  from: 'backend' | 'iphone' | 'esp32';
-  to: 'backend' | 'iphone' | 'esp32';
-  label: string;
-  status: 'active' | 'blocked' | 'delayed';
-  createdAt: number;
-}
-
-export type TestStatus =
-  | 'COMPLETED'
-  | 'DELAYED'
-  | 'FAILED'
-  | 'BLOCKED BY LIFECYCLE'
-  | 'WAITING FOR RECONNECTION';
-
-export interface TestStage {
   name: string;
-  status: 'pending' | 'active' | 'completed' | 'failed' | 'blocked' | 'delayed';
-  detail: string;
+  interfaceType: InterfaceType;
+  status: 'Active' | 'Standby' | 'Disconnected';
+  rxCount: number;
+  txCount: number;
 }
 
-export interface TestResult {
-  id: string;
-  timestamp: string;
-  lifecycleState: LifecycleState;
-  direction: CommunicationDirection;
-  status: TestStatus;
-  stagesCompleted: number;
-  totalStages: number;
-  simulatedElapsedMs: number;
-  failurePoint?: string;
-  explanation: string;
-  stages: TestStage[];
+export interface ConnectionConfig {
+  interfaceType: InterfaceType;
+  serial: {
+    portName: string;
+    baudRate: number;
+    dataBits: number;
+    parity: 'None' | 'Even' | 'Odd';
+    stopBits: number;
+    flowControl: 'None' | 'RTS/CTS' | 'XON/XOFF';
+  };
+  network: {
+    host: string;
+    port: number;
+    mode: 'Client' | 'Server';
+  };
+  can: {
+    busChannel: string;
+    bitrate: string;
+    sampleId: string;
+  };
 }
 
-export interface ToastMessage {
+export interface DecoderField {
   id: string;
-  title: string;
+  name: string;
+  offset: number;
+  length: number;
+  dataType: FieldDataType;
+  endianness: Endianness;
+  scaleFactor: number;
+  unit: string;
   description?: string;
-  variant: 'info' | 'success' | 'warning' | 'error';
 }
 
-export interface SimulationState {
-  devicePowered: boolean;
-  ledActive: boolean;
-  motorActive: boolean;
-  bleConnected: boolean;
-  bleConnecting: boolean;
-  bleReconnecting: boolean;
-  phoneLocked: boolean;
-  iosLifecycleState: LifecycleState;
-  extendedIdleScenario: ExtendedIdleScenario;
-  reconnectScenario: ReconnectScenario;
-  backendOnline: boolean;
-  pendingEvents: SimulationEvent[];
-  receivedEvents: SimulationEvent[];
-  eventHistory: SimulationEvent[];
-  eventLogPaused: boolean;
-  lastCommunicationAt: string | null;
-  lastButtonEventAt: string | null;
-  buttonPressCount: number;
-  currentTest: TestResult | null;
-  isRunningTest: boolean;
-  testHistory: TestResult[];
-  selectedCommunicationDirection: CommunicationDirection;
-  activeSignals: SignalPulse[];
-  toasts: ToastMessage[];
+export interface DecoderProfile {
+  id: string;
+  name: string;
+  description: string;
+  sampleBytes: number[];
+  fields: DecoderField[];
+}
+
+export interface EventLogEntry {
+  id: string;
+  timestamp: number;
+  type: 'connection' | 'acquisition' | 'decoder' | 'generator' | 'transmission';
+  message: string;
+  detail?: string;
+}
+
+export interface GeneratorPreset {
+  id: string;
+  name: string;
+  format: DataFormat;
+  payload: string;
+  description: string;
+}
+
+export interface AppSettings {
+  defaultFormat: DataFormat;
+  defaultInterface: InterfaceType;
+  showMilliseconds: boolean;
+  defaultStreamSpeed: StreamSpeed;
+  maxDisplayedPackets: number;
+  autoScroll: boolean;
+  defaultChartRange: '30s' | '1m' | '5m';
+  defaultChartType: 'line' | 'area' | 'waveform';
+  notifySuccess: boolean;
+  notifyError: boolean;
+  notifyConnection: boolean;
+}
+
+export interface TelemetryPoint {
+  timestamp: number;
+  temperature: number;
+  pressure: number;
+  voltage: number;
+  frequency: number;
+  rxRate: number;
+  txRate: number;
 }

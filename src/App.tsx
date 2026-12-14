@@ -1,45 +1,46 @@
 import { useState } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { AnimatePresence } from 'framer-motion';
-import { SimulationProvider } from './simulation/engine/simulationContext';
-import { LoadingSequence } from './components/animations/LoadingSequence';
-import { Navbar } from './components/navigation/Navbar';
-import { Footer } from './components/navigation/Footer';
-import { ToastContainer } from './components/events/ToastContainer';
-import { LandingPage } from './pages/Landing/LandingPage';
-import { ExperiencePage } from './pages/Experience/ExperiencePage';
-import { LaboratoryPage } from './pages/Laboratory/LaboratoryPage';
-import { ArchitecturePage } from './pages/Architecture/ArchitecturePage';
-import { ValidationPage } from './pages/Validation/ValidationPage';
-import { AboutPage } from './pages/About/AboutPage';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { SimulationProvider } from './simulation/SimulationContext';
+import { LoadingScreen } from './components/LoadingScreen';
+import { ToastContainer } from './components/ToastContainer';
+import { WorkstationLayout } from './layouts/WorkstationLayout';
+import { LandingPage } from './pages/LandingPage';
+import { WorkspaceOverviewPage } from './pages/WorkspaceOverviewPage';
+import { DataAcquisitionPage } from './pages/DataAcquisitionPage';
+import { PacketInspectorPage } from './pages/PacketInspectorPage';
+import { DataDecoderPage } from './pages/DataDecoderPage';
+import { VisualizationPage } from './pages/VisualizationPage';
+import { DataGeneratorPage } from './pages/DataGeneratorPage';
+import { TransmitConsolePage } from './pages/TransmitConsolePage';
+import { SessionHistoryPage } from './pages/SessionHistoryPage';
+import { DocumentationPage } from './pages/DocumentationPage';
+import { SettingsPage } from './pages/SettingsPage';
 
 export function App() {
   const [loaded, setLoaded] = useState(false);
 
   return (
     <SimulationProvider>
+      {!loaded && <LoadingScreen onComplete={() => setLoaded(true)} />}
       <BrowserRouter>
-        <AnimatePresence>
-          {!loaded && <LoadingSequence onComplete={() => setLoaded(true)} />}
-        </AnimatePresence>
-
-        <div className="flex min-h-screen flex-col bg-[#F5F5F2] text-[#202521]">
-          <Navbar />
-          <main className="flex-1">
-            <Routes>
-              <Route path="/" element={<LandingPage />} />
-              <Route path="/experience" element={<ExperiencePage />} />
-              <Route path="/laboratory" element={<LaboratoryPage />} />
-              <Route path="/architecture" element={<ArchitecturePage />} />
-              <Route path="/validation" element={<ValidationPage />} />
-              <Route path="/about" element={<AboutPage />} />
-            </Routes>
-          </main>
-          <Footer />
-        </div>
-
-        <ToastContainer />
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route element={<WorkstationLayout />}>
+            <Route path="/workspace" element={<WorkspaceOverviewPage />} />
+            <Route path="/workspace/acquisition" element={<DataAcquisitionPage />} />
+            <Route path="/workspace/inspector" element={<PacketInspectorPage />} />
+            <Route path="/workspace/decoder" element={<DataDecoderPage />} />
+            <Route path="/workspace/visualization" element={<VisualizationPage />} />
+            <Route path="/workspace/generator" element={<DataGeneratorPage />} />
+            <Route path="/workspace/transmission" element={<TransmitConsolePage />} />
+            <Route path="/workspace/history" element={<SessionHistoryPage />} />
+            <Route path="/documentation" element={<DocumentationPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
       </BrowserRouter>
+      <ToastContainer />
     </SimulationProvider>
   );
 }
